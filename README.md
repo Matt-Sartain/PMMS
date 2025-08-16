@@ -85,7 +85,7 @@ local-development/
 │   │   ├── middleware/          # Authentication & error handling
 │   │   └── server.js           # Express server setup
 │   └── Dockerfile              # Backend container
-├── frontend/                    # React application
+├── frontend/                    # React TypeScript application
 │   ├── src/
 │   │   ├── components/          # React components
 │   │   ├── pages/              # Page components
@@ -102,11 +102,33 @@ local-development/
 
 ## 🛠️ Development Workflow
 
+### Quick Development Scripts
+
+```bash
+# Application Management
+./scripts/dev-api.sh restart        # Restart API server
+./scripts/dev-frontend.sh restart   # Restart frontend
+./scripts/dev-frontend.sh build     # Test TypeScript build
+
+# Service Management  
+./scripts/dev-dynamodb.sh start     # Start DynamoDB Local only
+./scripts/dev-localstack.sh start   # Start LocalStack only
+./scripts/dev-db.sh health          # Check database health
+
+# Full Stack Operations
+./scripts/start.sh -d               # Start everything
+./scripts/stop.sh                   # Stop everything
+```
+
 ### Database Operations
 
 ```bash
 # Reset database with fresh sample data
 ./scripts/reset-db.sh
+
+# Individual database control
+./scripts/dev-dynamodb.sh reset     # Reset DynamoDB only
+./scripts/dev-dynamodb.sh health    # Check DynamoDB health
 
 # View database contents
 # Navigate to http://localhost:8001
