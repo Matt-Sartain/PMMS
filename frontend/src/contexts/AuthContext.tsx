@@ -1,22 +1,26 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { authAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { AuthContextType, User, LoginCredentials } from '../types';
 
-const AuthContext = createContext();
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const useAuth = () => {
+export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
-  console.log(context)
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
 };
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(localStorage.getItem('token'));
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
 
   useEffect(() => {
     const initAuth = async () => {
@@ -27,7 +31,7 @@ export const AuthProvider = ({ children }) => {
           const response = await authAPI.getProfile();
           setUser(response.data.data);
           setToken(savedToken);
-        } catch (error) {
+        } catch (error: any) {
           console.error('Failed to restore auth session:', error);
           localStorage.removeItem('token');
           setToken(null);
@@ -40,7 +44,7 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  const login = async (credentials) => {
+  const login = async (credentials: LoginCredentials): Promise<{ success: boolean; error?: string }> => {
     try {
       setLoading(true);
       const response = await authAPI.login(credentials);
@@ -53,7 +57,7 @@ export const AuthProvider = ({ children }) => {
       
       toast.success(`Welcome back, ${userData.name}!`);
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       const message = error.response?.data?.error?.message || 'Login failed';
       toast.error(message);
       return { success: false, error: message };
@@ -62,10 +66,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = async () => {
+  const logout = async (): Promise<void> => {
     try {
       await authAPI.logout();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Logout error:', error);
     } finally {
       localStorage.removeItem('token');

@@ -2,6 +2,16 @@
 
 This document outlines the optimized workflow for frontend development to speed up testing cycles.
 
+## Technology Stack
+
+- **Framework**: React 18 with TypeScript
+- **UI Library**: Material-UI (MUI) 5
+- **Form Handling**: Formik + Yup validation
+- **HTTP Client**: Axios with typed API calls
+- **State Management**: React Context + React Query
+- **Notifications**: React Hot Toast
+- **Routing**: React Router DOM v6
+
 ## Quick Reference Commands
 
 ### Initial Setup (One-time)
@@ -44,7 +54,7 @@ Since the Docker setup uses volume mounting (`./frontend:/app`), your code chang
 
 ### 🔧 Medium Speed - Frontend Container Rebuild
 
-When you need to rebuild the frontend container (new dependencies, major changes):
+When you need to rebuild the frontend container (new dependencies, TypeScript changes, major changes):
 
 ```bash
 # Quick rebuild (preserves other services)
@@ -53,7 +63,7 @@ When you need to rebuild the frontend container (new dependencies, major changes
 # With verbose output
 ./scripts/rebuild-frontend.sh -v
 
-# Force npm install (if package.json changed)
+# Force npm install (if package.json changed with new TypeScript deps)
 ./scripts/rebuild-frontend.sh -f
 ```
 

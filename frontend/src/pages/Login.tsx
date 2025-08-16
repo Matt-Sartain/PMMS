@@ -12,36 +12,37 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { LoginCredentials } from '../types';
 
 const validationSchema = yup.object({
   email: yup
-    .string('Enter your email')
+    .string()
     .email('Enter a valid email')
     .required('Email is required'),
   password: yup
-    .string('Enter your password')
+    .string()
     .min(6, 'Password should be of minimum 6 characters length')
     .required('Password is required'),
 });
 
-function Login() {
-  const [error, setError] = useState('');
+const Login: React.FC = () => {
+  const [error, setError] = useState<string>('');
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const formik = useFormik({
+  const formik = useFormik<LoginCredentials>({
     initialValues: {
       email: '',
       password: '',
     },
     validationSchema: validationSchema,
-    onSubmit: async (values) => {
+    onSubmit: async (values: LoginCredentials) => {
       console.log(values);
       try {
         setError('');
         await login({ email: values.email, password: values.password });
         navigate('/dashboard');
-      } catch (err) {
+      } catch (err: any) {
         setError('Failed to log in. Please check your credentials.');
       }
     },
@@ -112,6 +113,6 @@ function Login() {
       </Box>
     </Container>
   );
-}
+};
 
 export default Login;

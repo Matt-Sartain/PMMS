@@ -43,7 +43,11 @@ const menuItems = [
   { text: 'Users', icon: <PeopleIcon />, path: '/users' },
 ];
 
-function Layout({ children }) {
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -55,7 +59,7 @@ function Layout({ children }) {
     setMobileOpen(!mobileOpen);
   };
 
-  const handleNavigation = (path) => {
+  const handleNavigation = (path: string) => {
     navigate(path);
     if (isMobile) {
       setMobileOpen(false);
@@ -165,6 +169,6 @@ function Layout({ children }) {
       </Box>
     </Box>
   );
-}
+};
 
 export default Layout;

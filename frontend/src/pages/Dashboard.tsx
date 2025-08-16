@@ -15,7 +15,14 @@ import {
   Build as BuildIcon,
 } from '@mui/icons-material';
 
-const StatCard = ({ title, value, icon, color }) => (
+interface StatCardProps {
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: string;
+}
+
+const StatCard: React.FC<StatCardProps> = ({ title, value, icon, color }) => (
   <Card>
     <CardContent>
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -33,7 +40,7 @@ const StatCard = ({ title, value, icon, color }) => (
   </Card>
 );
 
-function Dashboard() {
+const Dashboard: React.FC = () => {
   return (
     <Container maxWidth="lg">
       <Typography variant="h4" sx={{ mb: 4 }}>
@@ -99,6 +106,6 @@ function Dashboard() {
       </Grid>
     </Container>
   );
-}
+};
 
 export default Dashboard;
