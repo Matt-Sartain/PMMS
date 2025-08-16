@@ -1,0 +1,731 @@
+{
+  "info": {
+    "name": "Property Management API - Local Development",
+    "description": "Complete API collection for testing the Property Management System backend locally",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "property-mgmt-local-dev",
+    "version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    }
+  },
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "apiVersion",
+      "value": "/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Pre-request script for automatic token handling",
+          "if (pm.request.url.path.includes('login') || pm.request.url.path.includes('health')) {",
+          "    // Skip auth for login and health endpoints",
+          "    pm.request.removeHeader('Authorization');",
+          "} else {",
+          "    // Add auth header for protected endpoints",
+          "    const token = pm.collectionVariables.get('authToken');",
+          "    if (token) {",
+          "        pm.request.headers.add({",
+          "            key: 'Authorization',",
+          "            value: `Bearer ${token}`",
+          "        });",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Extract token and user data from response",
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.success && response.data.token) {",
+                  "        pm.collectionVariables.set('authToken', response.data.token);",
+                  "        pm.collectionVariables.set('userId', response.data.user.userId);",
+                  "        pm.collectionVariables.set('tenantId', response.data.user.tenantId);",
+                  "        console.log('✅ Login successful, token saved');",
+                  "        console.log('User:', response.data.user.name);",
+                  "        console.log('Role:', response.data.user.role);",
+                  "        console.log('Tenant:', response.data.user.tenantId);",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test('Login successful', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has token', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.data).to.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ava@bluesky.local\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/auth/login",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "auth", "login"]
+            },
+            "description": "Login with demo credentials. Default: ava@bluesky.local / password123"
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profile retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has user data', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.data).to.have.property('userId');",
+                  "    pm.expect(response.data).to.have.property('email');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/auth/me",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "auth", "me"]
+            },
+            "description": "Get current authenticated user profile"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/auth/logout",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "auth", "logout"]
+            },
+            "description": "Logout current user"
+          }
+        },
+        {
+          "name": "Get All Users (Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Users retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has users array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/auth/users",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "auth", "users"]
+            },
+            "description": "Get all users for demo purposes (dev only)"
+          }
+        }
+      ],
+      "description": "Authentication endpoints for login, logout, and user management"
+    },
+    {
+      "name": "🏠 Properties",
+      "item": [
+        {
+          "name": "Get All Properties",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Properties retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has properties data', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/properties",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "properties"]
+            },
+            "description": "Get all properties for authenticated user's tenant"
+          }
+        },
+        {
+          "name": "Get Property by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/properties/:propertyId",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "properties", ":propertyId"],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "property-2001"
+                }
+              ]
+            },
+            "description": "Get specific property details"
+          }
+        },
+        {
+          "name": "Create Property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Property\",\n  \"address\": {\n    \"street\": \"123 Test Street\",\n    \"city\": \"Halifax\",\n    \"province\": \"NS\",\n    \"postalCode\": \"B3H 1A1\",\n    \"country\": \"Canada\"\n  },\n  \"type\": \"MULTI_FAMILY\",\n  \"description\": \"Test property created via Postman\",\n  \"amenities\": [\"parking\", \"laundry\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/properties",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "properties"]
+            },
+            "description": "Create a new property"
+          }
+        },
+        {
+          "name": "Update Property",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Property Name\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/properties/:propertyId",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "properties", ":propertyId"],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "property-2001"
+                }
+              ]
+            },
+            "description": "Update existing property"
+          }
+        },
+        {
+          "name": "Delete Property",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/properties/:propertyId",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "properties", ":propertyId"],
+              "variable": [
+                {
+                  "key": "propertyId",
+                  "value": "property-2001"
+                }
+              ]
+            },
+            "description": "Delete property"
+          }
+        }
+      ],
+      "description": "Property management endpoints"
+    },
+    {
+      "name": "🏘️ Units",
+      "item": [
+        {
+          "name": "Get All Units",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/units",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "units"]
+            },
+            "description": "Get all units"
+          }
+        },
+        {
+          "name": "Get Units by Property",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/units?propertyId=property-2001",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "units"],
+              "query": [
+                {
+                  "key": "propertyId",
+                  "value": "property-2001"
+                }
+              ]
+            },
+            "description": "Get units for specific property"
+          }
+        },
+        {
+          "name": "Create Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"property-2001\",\n  \"unitNumber\": \"101\",\n  \"type\": \"1BR\",\n  \"bedrooms\": 1,\n  \"bathrooms\": 1,\n  \"squareFeet\": 650,\n  \"rent\": 1200,\n  \"deposit\": 600,\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/units",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "units"]
+            },
+            "description": "Create a new unit"
+          }
+        }
+      ],
+      "description": "Unit management endpoints"
+    },
+    {
+      "name": "📋 Leases",
+      "item": [
+        {
+          "name": "Get All Leases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/leases",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "leases"]
+            },
+            "description": "Get all leases"
+          }
+        },
+        {
+          "name": "Create Lease",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"property-2001\",\n  \"unitId\": \"unit-3001\",\n  \"tenantId\": \"user-1002\",\n  \"startDate\": \"2025-09-01\",\n  \"endDate\": \"2026-08-31\",\n  \"monthlyRent\": 1200,\n  \"deposit\": 600,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/leases",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "leases"]
+            },
+            "description": "Create a new lease"
+          }
+        }
+      ],
+      "description": "Lease management endpoints"
+    },
+    {
+      "name": "🔧 Work Orders",
+      "item": [
+        {
+          "name": "Get All Work Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/workorders",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "workorders"]
+            },
+            "description": "Get all work orders"
+          }
+        },
+        {
+          "name": "Get Work Orders by Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/workorders?status=OPEN",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "workorders"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN"
+                }
+              ]
+            },
+            "description": "Get work orders by status (OPEN, IN_PROGRESS, COMPLETED, CANCELLED)"
+          }
+        },
+        {
+          "name": "Create Work Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"property-2001\",\n  \"unitId\": \"unit-3001\",\n  \"title\": \"Fix leaking faucet\",\n  \"description\": \"Kitchen faucet is leaking and needs repair\",\n  \"priority\": \"MEDIUM\",\n  \"category\": \"PLUMBING\",\n  \"status\": \"OPEN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/workorders",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "workorders"]
+            },
+            "description": "Create a new work order"
+          }
+        }
+      ],
+      "description": "Work order management endpoints"
+    },
+    {
+      "name": "💰 Payments",
+      "item": [
+        {
+          "name": "Get All Payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/payments",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "payments"]
+            },
+            "description": "Get all payments"
+          }
+        },
+        {
+          "name": "Get Payments by Lease",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/payments?leaseId=lease-4001",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "payments"],
+              "query": [
+                {
+                  "key": "leaseId",
+                  "value": "lease-4001"
+                }
+              ]
+            },
+            "description": "Get payments for specific lease"
+          }
+        },
+        {
+          "name": "Create Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaseId\": \"lease-4001\",\n  \"amount\": 1200,\n  \"type\": \"RENT\",\n  \"method\": \"ONLINE\",\n  \"dueDate\": \"2025-09-01\",\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/payments",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "payments"]
+            },
+            "description": "Create a new payment record"
+          }
+        }
+      ],
+      "description": "Payment management endpoints"
+    },
+    {
+      "name": "💬 Messages",
+      "item": [
+        {
+          "name": "Get Message Threads",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/messages/threads",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "messages", "threads"]
+            },
+            "description": "Get all message threads for authenticated user"
+          }
+        },
+        {
+          "name": "Create Message Thread",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participants\": [\"user-1002\"],\n  \"subject\": \"Question about lease\",\n  \"propertyId\": \"property-2001\",\n  \"unitId\": \"unit-3001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/messages/threads",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "messages", "threads"]
+            },
+            "description": "Create a new message thread"
+          }
+        },
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hello, I have a question about the lease terms.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/messages/threads/:threadId/messages",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "messages", "threads", ":threadId", "messages"],
+              "variable": [
+                {
+                  "key": "threadId",
+                  "value": "thread-001"
+                }
+              ]
+            },
+            "description": "Send a message in a thread"
+          }
+        }
+      ],
+      "description": "Messaging system endpoints"
+    },
+    {
+      "name": "👥 Users & Tenants",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/users",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "users"]
+            },
+            "description": "Get all users in tenant"
+          }
+        },
+        {
+          "name": "Get Tenant Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/tenants",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "tenants"]
+            },
+            "description": "Get current tenant information"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New User\",\n  \"email\": \"newuser@bluesky.local\",\n  \"phone\": \"+19025551234\",\n  \"role\": \"TENANT\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}/users",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}", "users"]
+            },
+            "description": "Create a new user"
+          }
+        }
+      ],
+      "description": "User and tenant management endpoints"
+    },
+    {
+      "name": "🔧 System",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health check successful', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has status', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.status).to.equal('healthy');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/health",
+              "host": ["{{baseURL}}"],
+              "path": ["health"]
+            },
+            "description": "Check API health status"
+          }
+        },
+        {
+          "name": "API Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}{{apiVersion}}",
+              "host": ["{{baseURL}}"],
+              "path": ["{{apiVersion}}"]
+            },
+            "description": "Get API information and available endpoints"
+          }
+        }
+      ],
+      "description": "System health and information endpoints"
+    }
+  ]
+}

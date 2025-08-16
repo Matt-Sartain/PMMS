@@ -1,0 +1,181 @@
+version: '3.8'
+
+services:
+  # DynamoDB Local
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: pm-dynamodb-local
+    ports:
+      - "8000:8000"
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    networks:
+      - pm-network
+
+  # DynamoDB Admin UI
+  dynamodb-admin:
+    image: aaronshaf/dynamodb-admin:latest
+    container_name: pm-dynamodb-admin
+    ports:
+      - "8001:8001"
+    environment:
+      - DYNAMO_ENDPOINT=http://dynamodb-local:8000
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+    depends_on:
+      - dynamodb-local
+    networks:
+      - pm-network
+
+  # LocalStack for AWS services simulation
+  localstack:
+    image: localstack/localstack:latest
+    container_name: pm-localstack
+    ports:
+      - "4566:4566"  # LocalStack main port
+      - "4571:4571"  # LocalStack web UI
+    environment:
+      - SERVICES=cognito-idp,s3,apigateway,lambda,logs,iam
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+      - LAMBDA_EXECUTOR=docker
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - HOST_TMP_FOLDER=${TMPDIR}
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - localstack_data:/tmp/localstack
+      - "./localstack-init:/etc/localstack/init/ready.d"
+    networks:
+      - pm-network
+
+  # Node.js backend API server
+  api-server:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pm-api-server
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - DYNAMODB_ENDPOINT=http://dynamodb-local:8000
+      - DYNAMODB_REGION=us-east-1
+      - COGNITO_ENDPOINT=http://localstack:4566
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+      - AWS_REGION=us-east-1
+      - TABLE_NAME=pm-app-local
+      - USER_POOL_ID=local-user-pool
+      - USER_POOL_CLIENT_ID=local-client
+      - CORS_ORIGIN=http://localhost:3000
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - dynamodb-local
+      - localstack
+    networks:
+      - pm-network
+    command: npm run dev
+
+  # React frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: pm-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:3001/api/v1
+      - REACT_APP_USER_POOL_ID=local-user-pool
+      - REACT_APP_USER_POOL_CLIENT_ID=local-client
+      - REACT_APP_REGION=us-east-1
+      - REACT_APP_COGNITO_ENDPOINT=http://localhost:4566
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api-server
+    networks:
+      - pm-network
+    stdin_open: true
+    tty: true
+
+  # Database initialization service
+  db-init:
+    build:
+      context: ./db-init
+      dockerfile: Dockerfile
+    container_name: pm-db-init
+    environment:
+      - DYNAMODB_ENDPOINT=http://dynamodb-local:8000
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+      - AWS_REGION=us-east-1
+      - TABLE_NAME=pm-app-local
+    depends_on:
+      - dynamodb-local
+    networks:
+      - pm-network
+    restart: "no"
+
+  # Redis for session management (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: pm-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - pm-network
+    command: redis-server --appendonly yes
+
+  # Nginx reverse proxy for local development
+  nginx:
+    image: nginx:alpine
+    container_name: pm-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - frontend
+      - api-server
+    networks:
+      - pm-network
+
+  # MailHog for email testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: pm-mailhog
+    ports:
+      - "8025:8025"  # Web UI
+      - "1025:1025"  # SMTP
+    networks:
+      - pm-network
+
+  # Jaeger for distributed tracing (optional)
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: pm-jaeger
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # HTTP collector
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - pm-network
+
+volumes:
+  dynamodb_data:
+  localstack_data:
+  redis_data:
+
+networks:
+  pm-network:
+    driver: bridge
