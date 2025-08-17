@@ -72,13 +72,13 @@ const NavItem: React.FC<NavItemComponentProps> = ({
             backgroundColor: 'action.hover',
           },
           '&.Mui-selected': {
-            backgroundColor: 'primary.main',
-            color: 'primary.contrastText',
+            backgroundColor: 'rgba(22, 119, 255, 0.08)',
+            color: 'rgb(22, 119, 255)',
             '&:hover': {
-              backgroundColor: 'primary.dark',
+              backgroundColor: 'rgba(22, 119, 255, 0.12)',
             },
             '& .MuiListItemIcon-root': {
-              color: 'primary.contrastText',
+              color: 'rgb(22, 119, 255)',
             },
             '&::before': {
               content: '""',
@@ -87,18 +87,18 @@ const NavItem: React.FC<NavItemComponentProps> = ({
               top: 0,
               bottom: 0,
               width: 3,
-              backgroundColor: 'primary.contrastText',
+              backgroundColor: 'rgb(22, 119, 255)',
               borderRadius: '0 2px 2px 0',
             },
           },
           ...(isActive && {
-            backgroundColor: 'primary.main',
-            color: 'primary.contrastText',
+            backgroundColor: 'rgba(22, 119, 255, 0.08)',
+            color: 'rgb(22, 119, 255)',
             '&:hover': {
-              backgroundColor: 'primary.dark',
+              backgroundColor: 'rgba(22, 119, 255, 0.12)',
             },
             '& .MuiListItemIcon-root': {
-              color: 'primary.contrastText',
+              color: 'rgb(22, 119, 255)',
             },
             '&::before': {
               content: '""',
@@ -107,7 +107,7 @@ const NavItem: React.FC<NavItemComponentProps> = ({
               top: 0,
               bottom: 0,
               width: 3,
-              backgroundColor: 'primary.contrastText',
+              backgroundColor: 'rgb(22, 119, 255)',
               borderRadius: '0 2px 2px 0',
             },
           }),
@@ -117,6 +117,7 @@ const NavItem: React.FC<NavItemComponentProps> = ({
         <ListItemIcon
           sx={{
             minWidth: 40,
+            color: isActive ? 'rgb(22, 119, 255)' : 'text.disabled',
             '& svg': {
               fontSize: 20,
             },
@@ -131,8 +132,9 @@ const NavItem: React.FC<NavItemComponentProps> = ({
               <Typography
                 variant="body2"
                 sx={{
-                  fontWeight: isActive ? 600 : 500,
+                  fontWeight: 400,
                   fontSize: '0.875rem',
+                  color: isActive ? 'rgb(22, 119, 255)' : 'text.disabled',
                 }}
               >
                 {item.title}
@@ -145,8 +147,8 @@ const NavItem: React.FC<NavItemComponentProps> = ({
                     height: 20,
                     fontSize: '0.75rem',
                     fontWeight: 600,
-                    backgroundColor: isActive ? 'primary.contrastText' : 'primary.main',
-                    color: isActive ? 'primary.main' : 'primary.contrastText',
+                    backgroundColor: isActive ? 'white' : 'rgb(22, 119, 255)',
+                    color: isActive ? 'rgb(22, 119, 255)' : 'white',
                   }}
                 />
               )}

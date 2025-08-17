@@ -46,8 +46,8 @@ const NavGroup: React.FC<NavGroupComponentProps> = ({ item, level = 0 }) => {
             <Typography
               variant="caption"
               sx={{
-                color: 'text.secondary',
-                fontWeight: 600,
+                color: 'text.disabled',
+                fontWeight: 500,
                 fontSize: '0.75rem',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px',
@@ -109,6 +109,7 @@ const NavGroup: React.FC<NavGroupComponentProps> = ({ item, level = 0 }) => {
               <ListItemIcon
                 sx={{
                   minWidth: 40,
+                  color: 'text.disabled',
                   '& svg': {
                     fontSize: 20,
                   },
@@ -123,8 +124,9 @@ const NavGroup: React.FC<NavGroupComponentProps> = ({ item, level = 0 }) => {
                 <Typography
                   variant="body2"
                   sx={{
-                    fontWeight: 500,
+                    fontWeight: 400,
                     fontSize: '0.875rem',
+                    color: 'text.disabled',
                   }}
                 >
                   {item.title}
@@ -132,7 +134,7 @@ const NavGroup: React.FC<NavGroupComponentProps> = ({ item, level = 0 }) => {
               }
             />
             
-            <Box sx={{ ml: 1 }}>
+            <Box sx={{ ml: 1, color: 'text.disabled' }}>
               {open ? <ExpandLess /> : <ExpandMore />}
             </Box>
           </ListItemButton>

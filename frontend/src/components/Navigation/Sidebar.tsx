@@ -276,6 +276,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
+                  color: 'text.primary',
                 }}
               >
                 {user?.name || 'User'}
