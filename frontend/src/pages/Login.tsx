@@ -25,7 +25,7 @@ const validationSchema = yup.object({
     .required('Password is required'),
 });
 
-const Login: React.FC = () => {
+export function Login(){
   const [error, setError] = useState<string>('');
   const { login } = useAuth();
   const navigate = useNavigate();
