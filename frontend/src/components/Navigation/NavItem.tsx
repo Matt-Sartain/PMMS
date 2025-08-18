@@ -13,7 +13,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export interface NavItemProps {
   id: string;
   title: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   path?: string;
   onClick?: () => void;
   level?: number;
@@ -29,11 +29,11 @@ interface NavItemComponentProps {
   onClick?: (item: NavItemProps) => void;
 }
 
-const NavItem: React.FC<NavItemComponentProps> = ({ 
+const NavItem = ({ 
   item, 
   level = 0, 
   onClick 
-}) => {
+}: NavItemComponentProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -63,7 +63,7 @@ const NavItem: React.FC<NavItemComponentProps> = ({
           minHeight: 44,
           px: 2.5,
           py: 1,
-          ml: itemLevel * 2,
+          ml: itemLevel > 1 ? (itemLevel - 1) * 2 : 0,
           borderRadius: 1,
           mx: 1,
           my: 0.25,
@@ -114,21 +114,23 @@ const NavItem: React.FC<NavItemComponentProps> = ({
         }}
         selected={isActive}
       >
-        <ListItemIcon
-          sx={{
-            minWidth: 40,
-            color: isActive ? 'rgb(22, 119, 255)' : 'text.disabled',
-            '& svg': {
-              fontSize: 20,
-            },
-          }}
-        >
-          {item.icon}
-        </ListItemIcon>
+        {itemLevel === 0 && item.icon && (
+          <ListItemIcon
+            sx={{
+              minWidth: 40,
+              color: isActive ? 'rgb(22, 119, 255)' : 'text.disabled',
+              '& svg': {
+                fontSize: 20,
+              },
+            }}
+          >
+            {item.icon}
+          </ListItemIcon>
+        )}
         
         <ListItemText
           primary={
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: itemLevel === 1 ? 5 : 0 }}>
               <Typography
                 variant="body2"
                 sx={{

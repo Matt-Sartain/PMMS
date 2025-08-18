@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Box,
   Drawer,
@@ -28,7 +27,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../../contexts/AuthContext';
 import NavGroup, { NavGroupProps } from './NavGroup';
-import { NavItemProps } from './NavItem';
+import UserProfile from './UserProfile';
 
 const drawerWidth = 280;
 const collapsedWidth = 70;
@@ -39,6 +38,7 @@ interface SidebarProps {
   variant?: 'permanent' | 'temporary';
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  showUserProfile?: boolean;
 }
 
 const menuConfig: NavGroupProps[] = [
@@ -150,19 +150,16 @@ const menuConfig: NavGroupProps[] = [
           {
             id: 'general-settings',
             title: 'General',
-            icon: <SettingsIcon />,
             path: '/settings/general',
           },
           {
             id: 'security-settings',
             title: 'Security',
-            icon: <SettingsIcon />,
             path: '/settings/security',
           },
           {
             id: 'integrations-settings',
             title: 'Integrations',
-            icon: <SettingsIcon />,
             path: '/settings/integrations',
           },
         ],
@@ -177,13 +174,14 @@ const menuConfig: NavGroupProps[] = [
   },
 ];
 
-const Sidebar: React.FC<SidebarProps> = ({
+const Sidebar = ({
   open,
   onClose,
   variant = 'permanent',
   collapsed = false,
   onToggleCollapse,
-}) => {
+  showUserProfile = true,
+}: SidebarProps) => {
   const theme = useTheme();
   const { user } = useAuth();
 
@@ -244,7 +242,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       </Box>
 
       {/* User Profile */}
-      {!collapsed && (
+      {!collapsed && showUserProfile && (
         <Paper
           elevation={0}
           sx={{

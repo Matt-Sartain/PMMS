@@ -22,7 +22,7 @@ interface StatCardProps {
   color: string;
 }
 
-const StatCard: React.FC<StatCardProps> = ({ title, value, icon, color }) => (
+const StatCard = ({ title, value, icon, color }: StatCardProps) => (
   <Card>
     <CardContent>
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -40,7 +40,7 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, icon, color }) => (
   </Card>
 );
 
-const Dashboard: React.FC = () => {
+const Dashboard = () => {
   return (
     <Container maxWidth="lg">
       <Typography variant="h4" sx={{ mb: 4 }}>

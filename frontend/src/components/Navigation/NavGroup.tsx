@@ -29,7 +29,7 @@ interface NavGroupComponentProps {
   level?: number;
 }
 
-const NavGroup: React.FC<NavGroupComponentProps> = ({ item, level = 0 }) => {
+const NavGroup = ({ item, level = 0 }: NavGroupComponentProps) => {
   const [open, setOpen] = useState(item.initialOpen || false);
 
   const handleToggle = () => {
@@ -77,7 +77,7 @@ const NavGroup: React.FC<NavGroupComponentProps> = ({ item, level = 0 }) => {
               <NavItem
                 key={child.id}
                 item={child}
-                level={level + 1}
+                level={level}
               />
             );
           })}
