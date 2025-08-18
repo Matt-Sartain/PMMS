@@ -49,13 +49,23 @@ function PropertyDetails() {
 
   const property = propertyResponse?.data?.data;
 
+  // Debug logging for PropertyDetails
+  React.useEffect(() => {
+    if (property && propertyId === 'prop-2001') {
+      console.log('🔍 PropertyDetails DEBUG for prop-2001:');
+      console.log('  📋 Full property:', property);
+      console.log('  🏷️ Property status:', property.status);
+      console.log('  📝 Property type result:', getPropertyTypeLabel(property));
+      console.log('  🗂️ Metadata:', property.metadata);
+    }
+  }, [property, propertyId]);
+
   const handleBack = () => {
     navigate('/properties');
   };
 
   const handleEdit = () => {
-    console.log('Edit property:', propertyId);
-    // TODO: Navigate to edit page
+    navigate(`/properties/${propertyId}/edit`);
   };
 
   const handleDelete = () => {
@@ -92,14 +102,38 @@ function PropertyDetails() {
     );
   }
 
-  const getPropertyTypeLabel = (type: Property['type']) => {
+  const getPropertyTypeLabel = (property: Property) => {
+    // Property type labels
     const labels = {
       SINGLE_FAMILY: 'Single Family',
       MULTI_FAMILY: 'Multi Family',
       CONDO: 'Condo',
       COMMERCIAL: 'Commercial',
+      APARTMENT: 'Apartment',
     };
-    return labels[type] || type;
+    
+    // First try: Use metadata.type (the correct field!)
+    const metadataType = property.metadata?.type;
+    if (metadataType && labels[metadataType as keyof typeof labels]) {
+      return labels[metadataType as keyof typeof labels];
+    }
+    
+    // Second try: Use standard property.type field as fallback
+    if (property.type && labels[property.type as keyof typeof labels]) {
+      return labels[property.type as keyof typeof labels];
+    }
+    
+    // Third try: Return raw values if they exist
+    if (metadataType) {
+      return metadataType;
+    }
+    
+    if (property.type) {
+      return property.type;
+    }
+    
+    // Last resort
+    return 'Unknown Type';
   };
 
   const getStatusColor = (status: Property['status']) => {
@@ -125,13 +159,19 @@ function PropertyDetails() {
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Chip 
-                label={getPropertyTypeLabel(property.type)} 
-                variant="outlined" 
+                label={getPropertyTypeLabel(property) || 'Property'} 
+                variant="outlined"
+                sx={{ 
+                  backgroundColor: 'primary.light',
+                  color: 'primary.contrastText',
+                }}
               />
-              <Chip 
-                label={property.status} 
-                color={getStatusColor(property.status)}
-              />
+              {property.status && (
+                <Chip 
+                  label={property.status} 
+                  color={getStatusColor(property.status)}
+                />
+              )}
             </Box>
           </Box>
           
@@ -179,7 +219,7 @@ function PropertyDetails() {
                     Property Type
                   </Typography>
                   <Typography variant="body1" sx={{ mb: 2 }}>
-                    {getPropertyTypeLabel(property.type)}
+                    {getPropertyTypeLabel(property)}
                   </Typography>
                 </Grid>
                 
@@ -199,7 +239,7 @@ function PropertyDetails() {
           <Card sx={{ mb: 3 }}>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
-                <LocationIcon sx={{ mr: 1 }} />
+                <LocationIcon sx={{ mr: 1, fontSize: 20, color: 'text.secondary' }} />
                 Address
               </Typography>
               

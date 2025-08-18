@@ -52,10 +52,18 @@ export interface Property {
   tenantId: string;
   name: string;
   address: Address;
-  type: 'SINGLE_FAMILY' | 'MULTI_FAMILY' | 'CONDO' | 'COMMERCIAL';
+  type: 'SINGLE_FAMILY' | 'MULTI_FAMILY' | 'CONDO' | 'COMMERCIAL' | 'APARTMENT';
   description?: string;
   amenities?: string[];
   status: 'ACTIVE' | 'INACTIVE';
+  metadata?: {
+    units?: number;
+    type?: string;
+    parking?: boolean;
+    yearBuilt?: number;
+    laundry?: boolean;
+    [key: string]: any;
+  };
   createdAt: string;
   updatedAt: string;
 }

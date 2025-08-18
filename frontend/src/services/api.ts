@@ -77,8 +77,13 @@ export const propertiesAPI = {
 
 // Units API
 export const unitsAPI = {
-  getUnits: (propertyId?: string): Promise<AxiosResponse<ApiResponse<Unit[]>>> => 
-    api.get('/units', { params: propertyId ? { propertyId } : {} }),
+  getUnits: (propertyId?: string, includeAll?: boolean): Promise<AxiosResponse<ApiResponse<Unit[]>>> => 
+    api.get('/units', { 
+      params: { 
+        ...(propertyId && { propertyId }), 
+        ...(includeAll && { includeAll: true, status: 'ALL' })
+      } 
+    }),
   getUnit: (id: string): Promise<AxiosResponse<ApiResponse<Unit>>> => 
     api.get(`/units/${id}`),
   createUnit: (data: Partial<Unit>): Promise<AxiosResponse<ApiResponse<Unit>>> => 

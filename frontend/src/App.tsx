@@ -11,6 +11,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Properties from './pages/Properties';
 import PropertyDetails from './pages/PropertyDetails';
+import PropertyEdit from './pages/PropertyEdit';
 import Units from './pages/Units';
 import Leases from './pages/Leases';
 import WorkOrders from './pages/WorkOrders';
@@ -86,6 +87,7 @@ const App = () => {
                           <Route path="/dashboard" element={<Dashboard />} />
                           <Route path="/properties" element={<Properties />} />
                           <Route path="/properties/:propertyId" element={<PropertyDetails />} />
+                          <Route path="/properties/:propertyId/edit" element={<PropertyEdit />} />
                           <Route path="/units" element={<Units />} />
                           <Route path="/leases" element={<Leases />} />
                           <Route path="/workorders" element={<WorkOrders />} />
