@@ -63,7 +63,7 @@ const NavItem = ({
           minHeight: 44,
           px: 2.5,
           py: 1,
-          ml: itemLevel > 1 ? (itemLevel - 1) * 2 : 0,
+          ml: itemLevel > 0 ? itemLevel * 2 : 0,
           borderRadius: 1,
           mx: 1,
           my: 0.25,
@@ -130,7 +130,7 @@ const NavItem = ({
         
         <ListItemText
           primary={
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: itemLevel === 1 ? 5 : 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: itemLevel >= 1 ? 5 : 0 }}>
               <Typography
                 variant="body2"
                 sx={{

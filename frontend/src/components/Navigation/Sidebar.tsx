@@ -27,7 +27,6 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../../contexts/AuthContext';
 import NavGroup, { NavGroupProps } from './NavGroup';
-import UserProfile from './UserProfile';
 
 const drawerWidth = 280;
 const collapsedWidth = 70;
@@ -65,7 +64,6 @@ const menuConfig: NavGroupProps[] = [
     id: 'management-group',
     title: 'Management',
     type: 'group',
-    divider: true,
     children: [
       {
         id: 'properties',
@@ -99,7 +97,6 @@ const menuConfig: NavGroupProps[] = [
     id: 'financial-group',
     title: 'Financial',
     type: 'group',
-    divider: true,
     children: [
       {
         id: 'payments',
@@ -113,7 +110,6 @@ const menuConfig: NavGroupProps[] = [
     id: 'communication-group',
     title: 'Communication',
     type: 'group',
-    divider: true,
     children: [
       {
         id: 'messages',
@@ -134,7 +130,6 @@ const menuConfig: NavGroupProps[] = [
     id: 'system-group',
     title: 'System',
     type: 'group',
-    divider: true,
     children: [
       {
         id: 'users',
@@ -180,7 +175,7 @@ const Sidebar = ({
   variant = 'permanent',
   collapsed = false,
   onToggleCollapse,
-  showUserProfile = true,
+  showUserProfile = false,
 }: SidebarProps) => {
   const theme = useTheme();
   const { user } = useAuth();
@@ -309,8 +304,6 @@ const Sidebar = ({
       <Box
         sx={{
           p: 2,
-          borderTop: 1,
-          borderColor: 'divider',
           textAlign: 'center',
         }}
       >
